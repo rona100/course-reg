@@ -7,18 +7,80 @@ A Spring Boot REST API for managing course registrations — students, teachers,
 ## Prerequisites
 
 - Java 25
-- Docker (for PostgreSQL via Docker Compose)
-- [just](https://github.com/casey/just) (optional, for the Justfile shortcuts)
+- Docker (required for `dev` and `prod` profiles)
+- [just](https://github.com/casey/just) (optional — wraps the commands below)
+
+## Profiles
+
+| Profile | Database | Compose file | Use case |
+|---------|----------|--------------|----------|
+| `dev` | PostgreSQL on `localhost:5432` | `compose-dev.yaml` (auto-started) | local development |
+| `test` | H2 in-memory | none | `./mvnw test` / CI |
+| `prod` | PostgreSQL via service name `postgres` | `compose-prod.yaml` (app + DB) | production / Docker |
 
 ## Running
 
+### Dev
+
+Starts the app on the host. Spring Boot automatically launches the `compose-dev.yaml` Postgres container.
+
 ```bash
-just run
+just dev
 # or
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Spring Boot automatically starts the PostgreSQL container defined in `compose.yaml` via the `spring-boot-docker-compose` dependency.
+### Test
+
+Runs all tests against an H2 in-memory database. No Docker needed.
+
+```bash
+just test
+# or
+./mvnw test
+```
+
+### Prod
+
+Builds the Docker image and starts the full stack (app + Postgres).
+
+```bash
+# Required env vars
+export POSTGRES_USER=myuser
+export POSTGRES_PASSWORD=secret
+export POSTGRES_DB=coursereg
+
+just prod-up
+# or
+docker compose -f compose-prod.yaml up --build
+```
+
+Tear down:
+
+```bash
+just prod-down
+# or
+docker compose -f compose-prod.yaml down
+```
+
+## Environment variables (prod)
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `POSTGRES_USER` | Database username | required |
+| `POSTGRES_PASSWORD` | Database password | required |
+| `POSTGRES_DB` | Database name | `coursereg` |
+
+## Just commands
+
+| Command | Description |
+|---------|-------------|
+| `just dev` | Run app locally with dev profile |
+| `just test` | Run all tests (H2) |
+| `just prod-up` | Build image and start full Docker stack |
+| `just prod-down` | Stop and remove the Docker stack |
+| `just build` | Package the JAR (skip tests) |
+| `just clean` | Clean build artifacts |
 
 ## API
 
@@ -49,11 +111,3 @@ Base URL: `http://localhost:8080`
 | `POST` | `/teachers` | Create a teacher |
 | `GET` | `/teachers` | List all teachers |
 | `GET` | `/teachers/{id}` | Get teacher by ID |
-
-## Development
-
-```bash
-just test       # run all tests
-just build      # compile and package (skips tests)
-just clean      # clean build artifacts
-```
