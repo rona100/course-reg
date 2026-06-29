@@ -2,7 +2,7 @@
 
 A Spring Boot REST API for managing course registrations — students, teachers, and courses with enrollment tracking.
 
-**Stack:** Spring Boot 4.1.0 · Java 25 · PostgreSQL · Spring Data JPA · Lombok
+**Stack:** Spring Boot 4.1.0 · Java 25 · PostgreSQL · Spring Data JPA · Lombok · springdoc-openapi
 
 ## Prerequisites
 
@@ -85,6 +85,13 @@ docker compose -f compose-prod.yaml down
 ## API
 
 Base URL: `http://localhost:8080`
+
+Interactive docs (Swagger UI) and the raw OpenAPI spec are available once the app is running:
+
+| URL | Description |
+|-----|-------------|
+| `http://localhost:8080/swagger-ui.html` | Swagger UI — browse and try endpoints interactively |
+| `http://localhost:8080/v3/api-docs` | OpenAPI 3 spec (JSON) |
 
 ### Students
 
